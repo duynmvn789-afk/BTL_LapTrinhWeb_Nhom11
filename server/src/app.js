@@ -1,6 +1,9 @@
 import express from 'express';
 import cors from 'cors';
+import { attachUser } from './middleware/authMiddleware.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 const app = express();
 
@@ -11,10 +14,14 @@ app.use(
   })
 );
 app.use(express.json());
+app.use(attachUser);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'sannhanh-api' });
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
