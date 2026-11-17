@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import Court from '../models/Court.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 
 export const getMe = asyncHandler(async (req, res) => {
@@ -30,6 +31,18 @@ export const updateMe = asyncHandler(async (req, res) => {
 });
 
 export const deleteMe = asyncHandler(async (req, res) => {
-  await User.findByIdAndDelete(req.user._id);
+  const userId = req.user._id;
+
+  if (req.user.role === 'owner') {
+    const ownedCourts = await Court.countDocuments({ ownerId: userId });
+    if (ownedCourts > 0) {
+      throw new AppError(
+        'Bạn vẫn còn sân đang quản lý. Vui lòng xóa hết sân trước khi xóa tài khoản.',
+        409
+      );
+    }
+  }
+
+  await User.findByIdAndDelete(userId);
   res.status(200).json({ message: 'Đã xóa tài khoản thành công' });
 });
