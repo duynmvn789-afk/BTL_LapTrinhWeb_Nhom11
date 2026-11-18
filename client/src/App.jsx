@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import AuthPage from './pages/AuthPage';
 import ProfilePage from './pages/ProfilePage';
+import OwnerCourtsPage from './pages/OwnerCourtsPage';
 
 function LandingPlaceholder() {
   return (
@@ -58,6 +59,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/owner/courts"
+          element={
+            <ProtectedRoute roles={['owner']}>
+              <OwnerCourtsPage />
             </ProtectedRoute>
           }
         />

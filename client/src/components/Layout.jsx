@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Building2,
   CalendarCheck,
   LogIn,
   LogOut,
@@ -49,6 +50,12 @@ export default function Layout() {
             <NavLink to="/" end className={navLinkClass}>
               Trang chủ
             </NavLink>
+            {isOwner && (
+              <NavLink to="/owner/courts" className={navLinkClass}>
+                <Building2 className="w-4 h-4" />
+                Quản lý sân
+              </NavLink>
+            )}
             {user && (
               <NavLink to="/profile" className={navLinkClass}>
                 <User className="w-4 h-4" />
@@ -112,6 +119,12 @@ export default function Layout() {
             <NavLink to="/" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
               Trang chủ
             </NavLink>
+            {isOwner && (
+              <NavLink to="/owner/courts" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                <Building2 className="w-4 h-4" />
+                Quản lý sân
+              </NavLink>
+            )}
             <div className="pt-2 mt-2 border-t border-slate-200 flex flex-col gap-1">
               {user ? (
                 <>
