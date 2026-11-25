@@ -1,5 +1,7 @@
 import Court from '../models/Court.js';
+import Booking from '../models/Booking.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
+import { isSlotInPast } from '../utils/time.js';
 
 export const listCourts = asyncHandler(async (req, res) => {
   const { ownerId, status, page = 1, limit = 12 } = req.query;
@@ -167,6 +169,19 @@ export const deleteCourt = asyncHandler(async (req, res) => {
   }
   if (String(court.ownerId) !== String(req.user._id)) {
     throw new AppError('Bạn không có quyền xóa sân này', 403);
+  }
+
+  const activeBookings = await Booking.find({
+    courtId: court._id,
+    status: { $in: ['pending_payment', 'awaiting_verification', 'confirmed'] },
+    isActive: true,
+  });
+  const hasUpcoming = activeBookings.some((b) => !isSlotInPast(b.date, b.startHour));
+  if (hasUpcoming) {
+    throw new AppError(
+      'Không thể xóa sân vì vẫn còn đơn đặt sắp tới. Vui lòng hủy hoặc hoàn thành đơn trước.',
+      409
+    );
   }
 
   await Court.findByIdAndDelete(court._id);

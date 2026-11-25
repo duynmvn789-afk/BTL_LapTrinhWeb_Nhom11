@@ -1,6 +1,8 @@
 import User from '../models/User.js';
 import Court from '../models/Court.js';
+import Booking from '../models/Booking.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
+import { isSlotInPast } from '../utils/time.js';
 
 export const getMe = asyncHandler(async (req, res) => {
   res.status(200).json({ user: req.user });
@@ -41,6 +43,22 @@ export const deleteMe = asyncHandler(async (req, res) => {
         409
       );
     }
+  }
+
+  const activeBookings = await Booking.find({
+    userId,
+    status: { $in: ['pending_payment', 'awaiting_verification', 'confirmed'] },
+    isActive: true,
+  });
+  const futureIds = activeBookings
+    .filter((b) => !isSlotInPast(b.date, b.startHour))
+    .map((b) => b._id);
+
+  if (futureIds.length > 0) {
+    await Booking.updateMany(
+      { _id: { $in: futureIds } },
+      { $set: { status: 'cancelled', isActive: false } }
+    );
   }
 
   await User.findByIdAndDelete(userId);
