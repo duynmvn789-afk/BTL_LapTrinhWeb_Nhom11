@@ -1,19 +1,24 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   Building2,
   CalendarCheck,
+  CalendarClock,
   LogIn,
   LogOut,
   Menu,
+  ShoppingBag,
   Trophy,
   User,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { selectCartCount } from '../store/bookingCartSlice';
 
 export default function Layout() {
   const { user, isOwner, logout } = useAuth();
+  const cartCount = useSelector(selectCartCount);
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -50,21 +55,36 @@ export default function Layout() {
             <NavLink to="/" end className={navLinkClass}>
               Trang chủ
             </NavLink>
+            {user && (
+              <NavLink to="/bookings" className={navLinkClass}>
+                <CalendarClock className="w-4 h-4" />
+                Lịch sử đặt
+              </NavLink>
+            )}
             {isOwner && (
               <NavLink to="/owner/courts" className={navLinkClass}>
                 <Building2 className="w-4 h-4" />
                 Quản lý sân
               </NavLink>
             )}
-            {user && (
-              <NavLink to="/profile" className={navLinkClass}>
-                <User className="w-4 h-4" />
-                Hồ sơ cá nhân
-              </NavLink>
-            )}
           </nav>
 
           <div className="hidden lg:flex items-center gap-2.5">
+            {(!isOwner || cartCount > 0) && (
+              <Link
+                to="/cart"
+                className="relative inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/60 transition-colors duration-200"
+              >
+                <ShoppingBag className="w-4 h-4 text-emerald-600" />
+                <span>Giỏ sân</span>
+                {cartCount > 0 && (
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-orange-500 text-white text-xs font-bold flex items-center justify-center tabular-nums">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            )}
+
             {user ? (
               <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
                 <Link
@@ -104,14 +124,30 @@ export default function Layout() {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Mở menu điều hướng"
-            className="lg:hidden p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 text-slate-700 flex items-center justify-center"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <div className="flex lg:hidden items-center gap-2">
+            {(!isOwner || cartCount > 0) && (
+              <Link
+                to="/cart"
+                aria-label="Giỏ đặt sân"
+                className="relative p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 text-slate-700 flex items-center justify-center"
+              >
+                <ShoppingBag className="w-5 h-5 text-emerald-600" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-orange-500 text-white text-xs font-bold flex items-center justify-center tabular-nums">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label="Mở menu điều hướng"
+              className="p-2.5 min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 text-slate-700 flex items-center justify-center"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
@@ -119,6 +155,12 @@ export default function Layout() {
             <NavLink to="/" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
               Trang chủ
             </NavLink>
+            {user && (
+              <NavLink to="/bookings" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                <CalendarClock className="w-4 h-4" />
+                Lịch sử đặt sân
+              </NavLink>
+            )}
             {isOwner && (
               <NavLink to="/owner/courts" className={navLinkClass} onClick={() => setMobileOpen(false)}>
                 <Building2 className="w-4 h-4" />
@@ -173,12 +215,19 @@ export default function Layout() {
               </p>
             </div>
           </div>
-          <Link
-            to={user ? '/profile' : '/login'}
-            className="text-sm text-slate-600 hover:text-emerald-600 transition-colors"
-          >
-            {user ? 'Hồ sơ cá nhân' : 'Đăng nhập'}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">
+            {!isOwner && (
+              <Link to="/cart" className="hover:text-emerald-600 transition-colors">
+                Giỏ đặt sân
+              </Link>
+            )}
+            <Link
+              to={user ? '/profile' : '/login'}
+              className="hover:text-emerald-600 transition-colors"
+            >
+              {user ? 'Hồ sơ cá nhân' : 'Đăng nhập'}
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

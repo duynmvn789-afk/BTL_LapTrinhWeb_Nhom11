@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import api, { AUTH_STORAGE_KEY, TOKEN_STORAGE_KEY } from '../services/api';
+import { store } from '../store';
+import { clearCart } from '../store/bookingCartSlice';
 
 const AuthContext = createContext(null);
 
@@ -62,12 +64,14 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
+    store.dispatch(clearCart());
     persistSession(res.data.user, res.data.token);
     return res.data.user;
   };
 
   const register = async (payload) => {
     const res = await api.post('/auth/register', payload);
+    store.dispatch(clearCart());
     persistSession(res.data.user, res.data.token);
     return res.data.user;
   };
@@ -80,10 +84,12 @@ export function AuthProvider({ children }) {
 
   const deleteAccount = async () => {
     await api.delete('/users/me');
+    store.dispatch(clearCart());
     persistSession(null, null);
   };
 
   const logout = () => {
+    store.dispatch(clearCart());
     persistSession(null, null);
   };
 
