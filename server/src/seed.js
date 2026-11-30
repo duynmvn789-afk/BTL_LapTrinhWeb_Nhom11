@@ -3,6 +3,10 @@ import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
 import User from './models/User.js';
 import Court from './models/Court.js';
+import Booking from './models/Booking.js';
+import Review from './models/Review.js';
+import { addDaysStr, buildHoursArray } from './utils/time.js';
+import { buildTransferContent, generatePaymentCode } from './utils/payment.js';
 
 const SAMPLE_COURTS = [
   {
@@ -114,25 +118,30 @@ const SAMPLE_COURTS = [
 async function seed() {
   await connectDB(process.env.MONGODB_URI);
 
-  await Promise.all([Court.deleteMany({}), User.deleteMany({})]);
+  await Promise.all([
+    Review.deleteMany({}),
+    Booking.deleteMany({}),
+    Court.deleteMany({}),
+    User.deleteMany({}),
+  ]);
 
-  const [owner] = await User.create([
+  const [owner, customer1, customer2] = await User.create([
     {
-      name: 'Nguyễn Minh Quân (Chủ sân)',
+      name: 'Lê Đức Duy (Chủ sân)',
       email: 'owner@sannhanh.vn',
       password: 'password123',
       phone: '0912345678',
       role: 'owner',
     },
     {
-      name: 'Trần Hoàng Nam',
+      name: 'Trần Tiến Đạt',
       email: 'khach1@sannhanh.vn',
       password: 'password123',
       phone: '0987654321',
       role: 'customer',
     },
     {
-      name: 'Lê Thu Hà',
+      name: 'Nguyễn Việt Quang',
       email: 'khach2@sannhanh.vn',
       password: 'password123',
       phone: '0978112233',
@@ -140,9 +149,76 @@ async function seed() {
     },
   ]);
 
-  await Court.create(SAMPLE_COURTS.map((c) => ({ ...c, ownerId: owner._id })));
+  const courts = await Court.create(
+    SAMPLE_COURTS.map((c) => ({ ...c, ownerId: owner._id }))
+  );
 
-  console.log('Seed dữ liệu tài khoản và sân SânNhanh thành công!');
+  const bookingFixtures = [
+    { court: courts[0], user: customer1, offset: -6, start: 18, end: 20, status: 'completed', note: 'Đá giao hữu lớp CNTT' },
+    { court: courts[1], user: customer2, offset: -5, start: 17, end: 19, status: 'completed', note: 'Thuê thêm 2 vợt' },
+    { court: courts[2], user: customer1, offset: -4, start: 19, end: 20, status: 'completed', note: '' },
+    { court: courts[3], user: customer2, offset: -3, start: 7, end: 9, status: 'completed', note: 'Đánh đôi sáng sớm' },
+    { court: courts[4], user: customer1, offset: -2, start: 18, end: 20, status: 'completed', note: 'CLB Bóng rổ' },
+    { court: courts[0], user: customer2, offset: -1, start: 20, end: 21, status: 'cancelled', note: 'Trời mưa xin hủy' },
+    { court: courts[5], user: customer1, offset: -1, start: 17, end: 19, status: 'completed', note: '' },
+    { court: courts[0], user: customer1, offset: 1, start: 18, end: 20, status: 'confirmed', note: 'Đặt trước cho đội bóng' },
+    { court: courts[1], user: customer2, offset: 1, start: 19, end: 21, status: 'awaiting_verification', note: 'Đã chuyển khoản BIDV, nhờ chủ sân duyệt' },
+    { court: courts[2], user: customer1, offset: 2, start: 17, end: 19, status: 'confirmed', note: 'Nhóm 4 người chơi Pickleball' },
+  ];
+
+  await Booking.create(
+    bookingFixtures.map((f) => {
+      const hours = buildHoursArray(f.start, f.end);
+      const date = addDaysStr(f.offset);
+      const doc = {
+        courtId: f.court._id,
+        ownerId: owner._id,
+        courtName: f.court.name,
+        userId: f.user._id,
+        customerName: f.user.name,
+        date,
+        startHour: f.start,
+        endHour: f.end,
+        hours,
+        totalPrice: hours.length * f.court.pricePerHour,
+        note: f.note,
+        status: f.status,
+        isActive: f.status !== 'cancelled',
+        paymentCode: generatePaymentCode(),
+        paidAt: ['confirmed', 'completed'].includes(f.status) ? new Date() : null,
+      };
+      doc.paymentContent = buildTransferContent(doc);
+      return doc;
+    })
+  );
+
+  const reviewFixtures = [
+    { court: courts[0], user: customer1, rating: 5, comment: 'Cỏ êm, đèn rất sáng, chủ sân hỗ trợ nhiệt tình.' },
+    { court: courts[0], user: customer2, rating: 4, comment: 'Sân đẹp và rộng, cuối tuần nên đặt sớm để giữ khung giờ vàng.' },
+    { court: courts[1], user: customer2, rating: 5, comment: 'Thảm sạch, trần cao, đánh buổi tối không bị chói đèn.' },
+    { court: courts[2], user: customer1, rating: 5, comment: 'Sân Pickleball chuẩn đẹp, có mái che nên yên tâm không lo mưa.' },
+    { court: courts[3], user: customer2, rating: 4, comment: 'Sân thoáng mát gần công viên, có chỗ gửi ô tô rất tiện.' },
+    { court: courts[4], user: customer1, rating: 5, comment: 'Sàn gỗ bám tốt, bảng rổ chắc chắn, rất xứng đáng giá tiền.' },
+    { court: courts[5], user: customer1, rating: 4, comment: 'Sân 5 người gọn đẹp, giá hợp lý cho sinh viên.' },
+    { court: courts[6], user: customer2, rating: 4, comment: 'Giá mềm, mặt sân mới, dễ đặt giờ.' },
+  ];
+
+  await Review.create(
+    reviewFixtures.map((r) => ({
+      courtId: r.court._id,
+      userId: r.user._id,
+      rating: r.rating,
+      comment: r.comment,
+    }))
+  );
+
+  await Promise.all(courts.map((c) => Review.recalculateCourtRating(c._id)));
+
+  console.log('Seed dữ liệu SânNhanh thành công!');
+  console.log('Tài khoản Chủ sân: owner@sannhanh.vn / password123');
+  console.log('Tài khoản Khách 1: khach1@sannhanh.vn / password123');
+  console.log('Tài khoản Khách 2: khach2@sannhanh.vn / password123');
+
   await mongoose.disconnect();
 }
 

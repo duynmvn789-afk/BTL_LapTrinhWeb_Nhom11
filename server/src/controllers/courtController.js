@@ -1,10 +1,28 @@
 import Court from '../models/Court.js';
 import Booking from '../models/Booking.js';
+import Review from '../models/Review.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { isSlotInPast } from '../utils/time.js';
 
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// TV4: Tìm kiếm, lọc, sắp xếp và phân trang sân
 export const listCourts = asyncHandler(async (req, res) => {
-  const { ownerId, status, page = 1, limit = 12 } = req.query;
+  const {
+    search,
+    sport,
+    district,
+    minPrice,
+    maxPrice,
+    status,
+    ownerId,
+    sort = 'newest',
+    page = 1,
+    limit = 6,
+  } = req.query;
+
   const filter = {};
 
   if (ownerId) {
@@ -16,14 +34,48 @@ export const listCourts = asyncHandler(async (req, res) => {
     filter.status = 'active';
   }
 
+  if (sport && sport !== 'all') {
+    filter.sportType = sport;
+  }
+  if (district && district !== 'all') {
+    filter.district = district;
+  }
+
+  if (minPrice !== undefined && minPrice !== '') {
+    const min = Number(minPrice);
+    if (!Number.isNaN(min)) filter.pricePerHour = { ...filter.pricePerHour, $gte: min };
+  }
+  if (maxPrice !== undefined && maxPrice !== '') {
+    const max = Number(maxPrice);
+    if (!Number.isNaN(max)) filter.pricePerHour = { ...filter.pricePerHour, $lte: max };
+  }
+
+  if (search && String(search).trim() !== '') {
+    const regex = new RegExp(escapeRegex(String(search).trim()), 'i');
+    filter.$or = [
+      { name: regex },
+      { district: regex },
+      { address: regex },
+      { description: regex },
+    ];
+  }
+
+  const sortMap = {
+    price_asc: { pricePerHour: 1 },
+    price_desc: { pricePerHour: -1 },
+    rating_desc: { averageRating: -1, reviewCount: -1 },
+    newest: { createdAt: -1 },
+  };
+  const sortOrder = sortMap[sort] || sortMap.newest;
+
   const pageNum = Math.max(1, Number(page) || 1);
-  const limitNum = Math.min(50, Math.max(1, Number(limit) || 12));
+  const limitNum = Math.min(50, Math.max(1, Number(limit) || 6));
   const skip = (pageNum - 1) * limitNum;
 
   const [data, total, districts] = await Promise.all([
     Court.find(filter)
       .populate('ownerId', 'name phone email')
-      .sort({ createdAt: -1 })
+      .sort(sortOrder)
       .skip(skip)
       .limit(limitNum),
     Court.countDocuments(filter),
@@ -50,6 +102,7 @@ export const getCourtById = asyncHandler(async (req, res) => {
   res.status(200).json({ court });
 });
 
+// TV2: CRUD sân cho Chủ sân
 export const createCourt = asyncHandler(async (req, res) => {
   const {
     name,
@@ -184,6 +237,7 @@ export const deleteCourt = asyncHandler(async (req, res) => {
     );
   }
 
+  await Review.deleteMany({ courtId: court._id });
   await Court.findByIdAndDelete(court._id);
 
   res.status(200).json({ message: 'Đã xóa sân thành công' });

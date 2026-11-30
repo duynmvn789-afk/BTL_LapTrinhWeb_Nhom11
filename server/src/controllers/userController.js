@@ -1,6 +1,7 @@
 import User from '../models/User.js';
 import Court from '../models/Court.js';
 import Booking from '../models/Booking.js';
+import Review from '../models/Review.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { isSlotInPast } from '../utils/time.js';
 
@@ -45,6 +46,7 @@ export const deleteMe = asyncHandler(async (req, res) => {
     }
   }
 
+  // Hủy toàn bộ đơn đặt sắp tới của tài khoản (áp dụng cho cả khách và chủ sân từng đặt sân khác)
   const activeBookings = await Booking.find({
     userId,
     status: { $in: ['pending_payment', 'awaiting_verification', 'confirmed'] },
@@ -61,6 +63,14 @@ export const deleteMe = asyncHandler(async (req, res) => {
     );
   }
 
+  const userReviews = await Review.find({ userId }).select('courtId');
+  if (userReviews.length > 0) {
+    const affectedCourtIds = [...new Set(userReviews.map((r) => String(r.courtId)))];
+    await Review.deleteMany({ userId });
+    await Promise.all(affectedCourtIds.map((cid) => Review.recalculateCourtRating(cid)));
+  }
+
   await User.findByIdAndDelete(userId);
+
   res.status(200).json({ message: 'Đã xóa tài khoản thành công' });
 });
