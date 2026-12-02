@@ -11,6 +11,7 @@ import {
   getSportLabel,
 } from '../utils/format';
 import TimeSlotGrid from '../components/TimeSlotGrid';
+import ReviewSection from '../components/ReviewSection';
 
 export default function CourtDetailPage() {
   const { id } = useParams();
@@ -52,11 +53,11 @@ export default function CourtDetailPage() {
           {error || 'Sân không tồn tại'}
         </p>
         <Link
-          to="/"
+          to="/courts"
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4" />
-          Quay lại trang chủ
+          Quay lại danh sách sân
         </Link>
       </div>
     );
@@ -69,11 +70,11 @@ export default function CourtDetailPage() {
   return (
     <div className="space-y-6">
       <Link
-        to="/"
+        to="/courts"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-emerald-700"
       >
         <ArrowLeft className="w-4 h-4" />
-        Quay lại
+        Quay lại danh sách sân
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -149,6 +150,11 @@ export default function CourtDetailPage() {
           </div>
 
           <TimeSlotGrid court={court} isOwnCourt={isOwnCourt} />
+          <ReviewSection
+            courtId={court._id}
+            isOwnCourt={isOwnCourt}
+            onRatingChanged={fetchCourt}
+          />
         </div>
 
         <aside className="space-y-4">
@@ -189,6 +195,10 @@ export default function CourtDetailPage() {
                   <span className="font-semibold tabular-nums">{court.ownerId.phone}</span>
                 </div>
               )}
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-900 leading-relaxed">
+              Chọn các khung giờ mong muốn ở bảng bên trái, sau đó vào <strong>Giỏ sân</strong> để xác nhận đặt sân.
             </div>
           </div>
         </aside>

@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
+  BarChart3,
   Building2,
   CalendarCheck,
   CalendarClock,
   LogIn,
   LogOut,
   Menu,
+  Search,
   ShoppingBag,
   Trophy,
   User,
@@ -55,6 +57,10 @@ export default function Layout() {
             <NavLink to="/" end className={navLinkClass}>
               Trang chủ
             </NavLink>
+            <NavLink to="/courts" className={navLinkClass}>
+              <Search className="w-4 h-4" />
+              Tìm sân
+            </NavLink>
             {user && (
               <NavLink to="/bookings" className={navLinkClass}>
                 <CalendarClock className="w-4 h-4" />
@@ -62,10 +68,16 @@ export default function Layout() {
               </NavLink>
             )}
             {isOwner && (
-              <NavLink to="/owner/courts" className={navLinkClass}>
-                <Building2 className="w-4 h-4" />
-                Quản lý sân
-              </NavLink>
+              <>
+                <NavLink to="/owner/courts" className={navLinkClass}>
+                  <Building2 className="w-4 h-4" />
+                  Quản lý sân
+                </NavLink>
+                <NavLink to="/owner/stats" className={navLinkClass}>
+                  <BarChart3 className="w-4 h-4" />
+                  Thống kê
+                </NavLink>
+              </>
             )}
           </nav>
 
@@ -155,6 +167,10 @@ export default function Layout() {
             <NavLink to="/" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
               Trang chủ
             </NavLink>
+            <NavLink to="/courts" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+              <Search className="w-4 h-4" />
+              Tìm sân thể thao
+            </NavLink>
             {user && (
               <NavLink to="/bookings" className={navLinkClass} onClick={() => setMobileOpen(false)}>
                 <CalendarClock className="w-4 h-4" />
@@ -162,10 +178,16 @@ export default function Layout() {
               </NavLink>
             )}
             {isOwner && (
-              <NavLink to="/owner/courts" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-                <Building2 className="w-4 h-4" />
-                Quản lý sân
-              </NavLink>
+              <>
+                <NavLink to="/owner/courts" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                  <Building2 className="w-4 h-4" />
+                  Quản lý sân
+                </NavLink>
+                <NavLink to="/owner/stats" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                  <BarChart3 className="w-4 h-4" />
+                  Thống kê doanh thu
+                </NavLink>
+              </>
             )}
             <div className="pt-2 mt-2 border-t border-slate-200 flex flex-col gap-1">
               {user ? (
@@ -211,11 +233,14 @@ export default function Layout() {
             <div>
               <p className="font-display font-bold text-slate-900">SânNhanh</p>
               <p className="text-xs text-slate-500">
-                Đặt sân thể thao nhanh chóng — Bài tập lớn nhóm 11
+                Đặt sân thể thao nhanh chóng — Bài tập lớn nhóm 4 sinh viên
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">
+            <Link to="/courts" className="hover:text-emerald-600 transition-colors">
+              Khám phá sân
+            </Link>
             {!isOwner && (
               <Link to="/cart" className="hover:text-emerald-600 transition-colors">
                 Giỏ đặt sân

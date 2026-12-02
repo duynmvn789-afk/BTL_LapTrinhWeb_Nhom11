@@ -26,7 +26,7 @@ export default function AuthPage({ mode = 'login' }) {
   }, [mode]);
 
   if (user) {
-    return <Navigate to={user.role === 'owner' ? '/owner/courts' : '/profile'} replace />;
+    return <Navigate to={user.role === 'owner' ? '/owner/courts' : '/courts'} replace />;
   }
 
   const handleChange = (e) => {
@@ -46,7 +46,7 @@ export default function AuthPage({ mode = 'login' }) {
       if (redirectTo) {
         navigate(redirectTo, { replace: true });
       } else {
-        navigate(user.role === 'owner' ? '/owner/courts' : '/profile', { replace: true });
+        navigate(user.role === 'owner' ? '/owner/courts' : '/courts', { replace: true });
       }
     } catch (err) {
       setError(getErrorMessage(err, isRegister ? 'Đăng ký thất bại' : 'Đăng nhập thất bại'));
