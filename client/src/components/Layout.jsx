@@ -233,7 +233,7 @@ export default function Layout() {
             <div>
               <p className="font-display font-bold text-slate-900">SânNhanh</p>
               <p className="text-xs text-slate-500">
-                Đặt sân thể thao nhanh chóng — Bài tập lớn nhóm 4 sinh viên
+                Đặt sân thể thao nhanh chóng — Bài tập lớn Nhóm 9
               </p>
             </div>
           </div>

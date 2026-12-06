@@ -2,7 +2,7 @@
   "name": "sannhanh-sports-booking",
   "version": "1.0.0",
   "private": true,
-  "description": "SânNhanh - Ứng dụng đặt sân thể thao fullstack (Nhóm 4 sinh viên)",
+  "description": "SânNhanh - Ứng dụng đặt sân thể thao fullstack (Nhóm 9)",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "start": "npm --prefix server start",
@@ -12,6 +12,6 @@
     "test": "npm --prefix server test",
     "build": "npm --prefix client run build",
     "build:all": "npm run install:all && npm run build",
-    "install:all": "npm --prefix server install && npm --prefix client install"
+    "install:all": "npm --prefix server install && npm --prefix client install --include=dev"
   }
 }
