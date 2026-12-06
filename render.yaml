@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: sannhanh-nhom11
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm run build:all
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: PAYMENT_BANK_ID
+        value: BIDV
+      - key: PAYMENT_ACCOUNT_NO
+        value: "4860801329"
+      - key: PAYMENT_ACCOUNT_NAME
+        value: LE DUC DUY
+      - key: PAYMENT_QR_TEMPLATE
+        value: compact2
+      - key: PAYMENT_HOLD_MINUTES
+        value: "15"

@@ -5,11 +5,13 @@
   "description": "SânNhanh - Ứng dụng đặt sân thể thao fullstack (Nhóm 4 sinh viên)",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "start": "npm --prefix server start",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "seed": "npm --prefix server run seed",
     "test": "npm --prefix server test",
     "build": "npm --prefix client run build",
+    "build:all": "npm run install:all && npm run build",
     "install:all": "npm --prefix server install && npm --prefix client install"
   }
 }
